@@ -1,0 +1,64 @@
+x-app: &app
+  build: .
+  image: maintidoc-local:1.0
+  environment: &env
+    MAINTIDOC_MODE: dense
+    VECTOR_BACKEND: ${VECTOR_BACKEND:-pgvector}
+    DATABASE_URL: postgresql://maintidoc:${DB_PASSWORD:?Définir DB_PASSWORD dans .env}@postgres:5432/maintidoc
+    QDRANT_URL: http://qdrant:6333
+    OLLAMA_URL: http://ollama:11434
+    MAINTIDOC_STATE: /state
+    HF_HOME: /cache/huggingface
+  volumes:
+    - state:/state
+    - models:/cache
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_DB: maintidoc
+      POSTGRES_USER: maintidoc
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./db:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL","pg_isready -U maintidoc -d maintidoc"]
+      interval: 5s
+      timeout: 4s
+      retries: 20
+  qdrant:
+    image: qdrant/qdrant:v1.15.5
+    profiles: ["qdrant"]
+    volumes: ["qdata:/qdrant/storage"]
+  ollama:
+    image: ollama/ollama:0.11.11
+    volumes: ["ollama:/root/.ollama"]
+  api:
+    <<: *app
+    ports: ["127.0.0.1:8000:8000"]
+    depends_on:
+      postgres: {condition: service_healthy}
+      ollama: {condition: service_started}
+  web:
+    <<: *app
+    environment:
+      API_URL: http://api:8000
+    command: ["streamlit","run","streamlit_app.py","--server.address=0.0.0.0"]
+    ports: ["127.0.0.1:8501:8501"]
+    depends_on: [api]
+  telegram:
+    <<: *app
+    profiles: ["telegram"]
+    environment:
+      API_URL: http://api:8000
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+      TELEGRAM_ACCOUNTS: ${TELEGRAM_ACCOUNTS:-}
+    command: ["python","bot.py"]
+    depends_on: [api]
+volumes:
+  state:
+  pgdata:
+  qdata:
+  ollama:
+  models:

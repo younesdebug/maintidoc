@@ -1,0 +1,10 @@
+fastapi==0.141.1
+uvicorn==0.52.1
+httpx==0.28.1
+mcp==1.29.0
+pydantic==2.13.4
+python-multipart==0.0.32
+PyMuPDF==1.26.6
+Pillow>=11.2,<14
+numpy==2.3.5
+scikit-learn==1.8.0

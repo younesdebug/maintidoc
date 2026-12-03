@@ -15,6 +15,8 @@ def thumbnail(content):
 
 def extract(content, name, equipment, version="1.0", dense=False):
     digest = hashlib.sha256(content).hexdigest()
+    if name.startswith("import_"):
+        digest = "import-" + digest
     rows = []
     def add(page, kind, text, image=None):
         if text.strip():
