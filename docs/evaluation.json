@@ -1,0 +1,22 @@
+{
+  "train_pairs": 1296,
+  "test_queries": 144,
+  "split": "24 fiches apprentissage / 8 fiches test, par code cible. Gabarits partagés.",
+  "results": {
+    "lexical": {
+      "nDCG@5": 0.7468,
+      "MRR@10": 0.7022,
+      "ms_mediane": 0.62
+    },
+    "initial": {
+      "nDCG@5": 1.0,
+      "MRR@10": 1.0,
+      "ms_mediane": 0.44
+    },
+    "adapte": {
+      "nDCG@5": 1.0,
+      "MRR@10": 1.0,
+      "ms_mediane": 0.47
+    }
+  }
+}
