@@ -5,6 +5,8 @@ Projet intégrateur d’IA générative multimodale et agentique du Pr Mohamed Y
 
 Un technicien montre un panneau, vérifie ce que dit le manuel et consulte les interventions précédentes. Il peut ensuite relire un brouillon et approuver la création d’un ticket. Les sources s’ouvrent à partir du nom du PDF et du numéro de page.
 
+[Note technique et scénario de soutenance](docs/Note_technique.pdf) · [Manuel du panneau P101](data/manuals/P-01_P101.pdf) · [Image pour la démonstration](data/photos/panneau_P101.png)
+
 ## Lancer la démonstration sur Windows
 
 Utiliser Python 3.12, la version testée. Dans PowerShell, depuis le dossier qui contient ce README, lancer les trois commandes suivantes. La première installation requiert Internet.
@@ -71,6 +73,10 @@ Le fichier **data/adaptation.jsonl.gz** contient 1 296 paires question–passage
 | Reranker entraîné | 1,0000 | 1,0000 |
 
 Le classement appris rejoint la référence par règles sur ce jeu. Aucune amélioration au-delà des règles n’y a été mesurée. La latence de classement seule et les conditions de mesure figurent dans **docs/evaluation.json**. Les tests du parcours local couvrent l’API, l’import PDF, la photo, MCP via stdio, le contrôle d’accès, l’expiration, l’annulation et la concurrence. Le profil Docker avec les modèles téléchargés et le transport Telegram nécessitent une validation sur un poste équipé. Le bot requiert un vrai jeton et un compte associé.
+
+### Fine-tuning d’un Transformer multilingue
+
+Pour comparer un véritable cross-encoder préentraîné avec sa version ajustée, lancer `docker compose exec api python -m tools.finetune --epochs 1`. Le script entraîne mMARCO MiniLM avec PyTorch et AdamW sur les paires fournies. Il mesure le modèle avant et après sur les mêmes 144 questions, puis sauvegarde les poids et les métriques dans `/state/cross-encoder-v1`. Renseigner `RERANKER_PATH=/state/cross-encoder-v1` dans `.env` et exécuter `docker compose up -d api` pour utiliser ces poids. Cette expérience neuronale demande le téléchargement du checkpoint et du temps de calcul. Les scores du tableau concernent uniquement le reranker léger réellement entraîné.
 
 ## Organisation
 

@@ -1,4 +1,5 @@
 """Search, safe response composition and a read-only LangGraph workflow."""
+import os
 import re
 from typing import TypedDict
 from pydantic import BaseModel,Field
@@ -46,7 +47,13 @@ def answer(user,equipment,q,image=None):
         pool=sorted((r for r in rows if r["id"] in fusion),key=lambda r:-fusion[r["id"]])[:12]
         if not pool:
             return uncertain()
-        chosen=dense.generate(q,rank(q,pool)[:4])
+        model_path=os.getenv("RERANKER_PATH")
+        if model_path:
+            from .neural_rank import rerank
+            ordered=rerank(q,pool,model_path)
+        else:
+            ordered=rank(q,pool)
+        chosen=dense.generate(q,ordered[:4])
     else:
         if image:
             matched=match_panel(image,rows)
